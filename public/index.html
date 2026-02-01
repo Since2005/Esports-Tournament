@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>XIANZE'26 | Gaming Tournament</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    /* Hero Section with Characters */
+    .hero {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 2rem;
+      overflow: visible;
+    }
+    
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      max-width: 800px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    
+    .hero-description {
+      color: var(--text-dim);
+      font-size: 0.9rem;
+      margin-top: 1rem;
+      text-align: center;
+      width: 100%;
+    }
+    
+    .xianze-branding {
+      font-size: 1.1rem;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+      background: linear-gradient(135deg, #00d9ff 0%, #b347ff 50%, #ff6b35 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-shadow: 0 0 20px rgba(0, 217, 255, 0.3);
+      animation: gradientShift 5s ease infinite;
+    }
+    
+    .hero-character {
+      position: absolute;
+      top: 55%;
+      transform: translateY(-50%);
+      width: 420px;
+      height: auto;
+      z-index: 1;
+      opacity: 0;
+      transition: opacity 1s ease-out, transform 1s ease-out;
+      pointer-events: none;
+    }
+    
+    .hero-character img {
+      width: 100%;
+      height: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 0 40px rgba(0, 217, 255, 0.4));
+    }
+    
+    .character-left {
+      left: 0px;
+      width: 380px;
+      top: 50%;
+      transform: translateY(-50%) translateX(-100px);
+    }
+    
+    .character-right {
+      right: 0px;
+      width: 420px;
+      top: 55%;
+      transform: translateY(-50%) translateX(100px);
+    }
+    
+    .hero-character.revealed {
+      opacity: 1;
+      transform: translateY(-50%) translateX(0);
+    }
+    
+    /* XIANZE Event Section Styles */
+    .xianze-section {
+      padding: 4rem 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    /* Scroll-triggered reveal animation */
+    .reveal-on-scroll {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: all 0.8s ease-out;
+    }
+    
+    .reveal-on-scroll.revealed {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    
+    /* Staggered delays for children */
+    .reveal-on-scroll.revealed .event-card:nth-child(1) { transition-delay: 0.1s; }
+    .reveal-on-scroll.revealed .event-card:nth-child(2) { transition-delay: 0.2s; }
+    .reveal-on-scroll.revealed .event-card:nth-child(3) { transition-delay: 0.3s; }
+    .reveal-on-scroll.revealed .event-card:nth-child(4) { transition-delay: 0.4s; }
+    
+    /* Floating particles animation - always on */
+    .xianze-section::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-image: 
+        radial-gradient(circle at 20% 80%, rgba(0, 217, 255, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(179, 71, 255, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 40% 40%, rgba(255, 107, 53, 0.05) 0%, transparent 50%);
+      animation: floatParticles 20s ease-in-out infinite;
+      pointer-events: none;
+    }
+    
+    @keyframes floatParticles {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      25% { transform: translate(10px, -10px) rotate(1deg); }
+      50% { transform: translate(-5px, 5px) rotate(-1deg); }
+      75% { transform: translate(5px, 10px) rotate(0.5deg); }
+    }
+    
+    .xianze-frame {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: rgba(20, 20, 32, 0.6);
+      border: 2px solid rgba(0, 217, 255, 0.3);
+      border-radius: 24px;
+      padding: 3rem;
+      position: relative;
+      backdrop-filter: blur(10px);
+      box-shadow:
+        0 0 60px rgba(0, 217, 255, 0.1),
+        inset 0 0 60px rgba(0, 217, 255, 0.05);
+      animation: frameGlow 4s ease-in-out infinite alternate;
+      z-index: 10;
+    }
+    
+    @keyframes frameGlow {
+      0% {
+        box-shadow: 
+          0 0 60px rgba(0, 217, 255, 0.1),
+          inset 0 0 60px rgba(0, 217, 255, 0.05);
+        border-color: rgba(0, 217, 255, 0.3);
+      }
+      100% {
+        box-shadow: 
+          0 0 80px rgba(0, 217, 255, 0.2),
+          0 0 120px rgba(179, 71, 255, 0.1),
+          inset 0 0 80px rgba(0, 217, 255, 0.1);
+        border-color: rgba(0, 217, 255, 0.5);
+      }
+    }
+    
+    .xianze-frame::before {
+      content: '';
+      position: absolute;
+      top: -2px;
+      left: -2px;
+      right: -2px;
+      bottom: -2px;
+      background: linear-gradient(135deg, #00d9ff, #b347ff, #ff6b35, #00d9ff);
+      background-size: 400% 400%;
+      border-radius: 24px;
+      z-index: -1;
+      opacity: 0.3;
+      filter: blur(10px);
+      animation: borderRotate 8s linear infinite;
+    }
+    
+    @keyframes borderRotate {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    
+    .xianze-header {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+    
+    .xianze-logo-container {
+      width: 120px;
+      height: 120px;
+      margin: 0 auto 1.5rem;
+      position: relative;
+    }
+    
+    .xianze-logo-container img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 0 20px rgba(0, 217, 255, 0.5));
+      animation: logoPulse 3s ease-in-out infinite;
+    }
+    
+    @keyframes logoPulse {
+      0%, 100% { 
+        filter: drop-shadow(0 0 20px rgba(0, 217, 255, 0.5));
+        transform: scale(1);
+      }
+      50% { 
+        filter: drop-shadow(0 0 40px rgba(0, 217, 255, 0.8));
+        transform: scale(1.05);
+      }
+    }
+    
+    .xianze-title {
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 800;
+      background: linear-gradient(135deg, #00d9ff 0%, #b347ff 50%, #ff6b35 100%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.5rem;
+      text-shadow: 0 0 30px rgba(0, 217, 255, 0.3);
+      animation: gradientShift 5s ease infinite;
+    }
+    
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    
+    .xianze-subtitle {
+      font-size: 1.2rem;
+      color: var(--text-dim);
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+    }
+    
+    .event-details-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem;
+      margin-top: 2rem;
+    }
+    
+    .event-card {
+      background: rgba(10, 10, 15, 0.5);
+      border: 1px solid rgba(0, 217, 255, 0.2);
+      border-radius: 16px;
+      padding: 2rem;
+      text-align: center;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.6s ease-out, transform 0.6s ease-out, border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    .revealed .event-card {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    
+    .event-card:nth-child(1) { transition-delay: 0.1s; }
+    .event-card:nth-child(2) { transition-delay: 0.2s; }
+    .event-card:nth-child(3) { transition-delay: 0.3s; }
+    .event-card:nth-child(4) { transition-delay: 0.4s; }
+    
+    .event-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, #00d9ff, #b347ff, #ff6b35, transparent);
+      animation: shimmer 3s infinite;
+    }
+    
+    @keyframes shimmer {
+      0% { left: -100%; }
+      100% { left: 100%; }
+    }
+    
+    .event-card:hover {
+      transform: translateY(-5px) scale(1.02);
+      border-color: rgba(0, 217, 255, 0.5);
+      box-shadow: 0 10px 40px rgba(0, 217, 255, 0.2);
+    }
+    
+    .event-card-icon {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+      animation: iconBounce 2s ease-in-out infinite;
+    }
+    
+    @keyframes iconBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+    
+    .event-card h3 {
+      color: var(--accent);
+      font-size: 1.3rem;
+      margin-bottom: 0.5rem;
+    }
+    
+    .event-card p {
+      color: var(--text-dim);
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+    
+    .prize-highlight {
+      background: linear-gradient(135deg, rgba(255, 107, 53, 0.2), rgba(179, 71, 255, 0.2));
+      border: 2px solid #ff6b35;
+      border-radius: 16px;
+      padding: 2rem;
+      text-align: center;
+      margin-top: 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .prize-highlight::before {
+      content: '🏆';
+      font-size: 3rem;
+      position: absolute;
+      top: 10px;
+      right: 20px;
+      opacity: 0.3;
+    }
+    
+    .prize-highlight h3 {
+      color: #ff6b35;
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+    }
+    
+    .prize-amount {
+      font-size: 2.5rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #ff6b35, #ffb800);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    .kgcas-info {
+      text-align: center;
+      margin-bottom: 2rem;
+      padding: 1.5rem;
+      background: rgba(0, 217, 255, 0.05);
+      border-radius: 12px;
+      border: 1px solid rgba(0, 217, 255, 0.1);
+    }
+    
+    .kgcas-info h4 {
+      color: var(--accent);
+      font-size: 1.1rem;
+      margin-bottom: 0.5rem;
+    }
+    
+    .kgcas-info p {
+      color: var(--text-dim);
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+    
+    @media (max-width: 768px) {
+      .xianze-frame {
+        padding: 2rem 1.5rem;
+      }
+      
+      .event-details-grid {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Admin access: direct URL /admin only; no credentials shown to users -->
+  <a href="/admin" class="staff-link">Staff</a>
+
+  <section class="hero">
+    <!-- Character images on sides -->
+    <div class="hero-character character-left reveal-on-scroll">
+      <img src="/images/character-left.png" alt="Gaming Character">
+    </div>
+    <div class="hero-character character-right reveal-on-scroll">
+      <img src="/images/character-right.png" alt="Gaming Character">
+    </div>
+    
+    <div class="hero-content">
+      <div class="xianze-branding">XIANZE'26 - E-Sports Tournament</div>
+      <h1>DOMINATE YOUR ARENA</h1>
+      <p class="tagline">The ultimate e-sports tournament platform. Register your team, battle for glory, and claim the championship.</p>
+      <div class="cta-grid">
+        <a href="/register" class="btn btn-primary">Join Tournament</a>
+        <a href="/player" class="btn btn-ghost">Player Login</a>
+      </div>
+      <p class="hero-description">Compete for massive prize pools and exclusive rewards for top teams.</p>
+    </div>
+  </section>
+
+  <!-- XIANZE Event Section -->
+  <section class="xianze-section">
+    <div class="xianze-frame reveal-on-scroll">
+      <div class="xianze-header">
+        <div class="xianze-logo-container">
+          <img src="/images/logos/xianze-logo.svg" alt="XIANZE'26 Logo">
+        </div>
+        <h2 class="xianze-title">XIANZE'26</h2>
+        <p class="xianze-subtitle">Creative Overdose</p>
+      </div>
+      
+      <div class="kgcas-info">
+        <h4>KG College of Arts and Science</h4>
+        <p>School of Computational Sciences<br>
+        Department of Software Systems and Computer Science (PG)<br>
+        Mindbenders Association Presents</p>
+      </div>
+      
+      <div class="event-details-grid">
+        <div class="event-card">
+          <div class="event-card-icon">🎮</div>
+          <h3>Gaming Tournament</h3>
+          <p>Free Fire - Battle Royale & Clash Squad<br>Compete with the best teams</p>
+        </div>
+        
+        <div class="event-card">
+          <div class="event-card-icon">📅</div>
+          <h3>Event Date</h3>
+          <p>7th February 2026<br>Registration: 08:30 - 09:15 AM</p>
+        </div>
+        
+        <div class="event-card">
+          <div class="event-card-icon">📍</div>
+          <h3>Venue</h3>
+          <p>KGiSL Campus<br>Saravanampatti, Coimbatore - 641 035</p>
+        </div>
+        
+        <div class="event-card">
+          <div class="event-card-icon">🍽️</div>
+          <h3>Refreshments</h3>
+          <p>Lunch will be provided<br>for all participants</p>
+        </div>
+      </div>
+      
+      <div class="prize-highlight reveal-on-scroll">
+        <h3>🏆 Cash Prizes</h3>
+        <p class="prize-amount">Exciting Rewards!</p>
+        <p style="color: var(--text-dim); margin-top: 0.5rem;">Registration Fee: ₹100 per participant</p>
+      </div>
+    </div>
+  </section>
+  
+  <script>
+    // Scroll reveal animation using IntersectionObserver
+    document.addEventListener('DOMContentLoaded', function() {
+      const observerOptions = {
+        root: null,
+        rootMargin: '0px 0px -50px 0px',
+        threshold: 0.1
+      };
+
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('revealed');
+            // Optionally unobserve after revealing
+            // observer.unobserve(entry.target);
+          }
+        });
+      }, observerOptions);
+
+      // Observe all elements with reveal-on-scroll class
+      document.querySelectorAll('.reveal-on-scroll').forEach((el) => {
+        observer.observe(el);
+      });
+    });
+  </script>
+</body>
+</html>

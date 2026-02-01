@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Staff Access | E-Sports Tournament</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="page-header">
+    <a href="/">← Back to site</a>
+  </div>
+  <div class="container">
+    <div class="card" style="max-width: 380px; margin: 3rem auto;">
+      <h2>Staff access</h2>
+      <p style="color: var(--text-dim); margin-bottom: 1rem;">Authorized personnel only. No credentials are displayed on the site.</p>
+      <div id="msg"></div>
+      <form id="adminForm">
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input type="text" id="username" name="username" required autocomplete="username" placeholder="Enter username">
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" required autocomplete="current-password" placeholder="Enter password">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Sign in</button>
+      </form>
+    </div>
+  </div>
+  <script>
+    if (sessionStorage.getItem('adminToken')) {
+      window.location.href = '/admin/dashboard';
+      throw new Error('redirect');
+    }
+    document.getElementById('adminForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById('msg');
+      msg.innerHTML = '';
+      try {
+        const r = await fetch('/api/admin/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            username: document.getElementById('username').value,
+            password: document.getElementById('password').value
+          })
+        });
+        const data = await r.json();
+        if (data.success) {
+          sessionStorage.setItem('adminToken', data.token);
+          window.location.href = '/admin/dashboard';
+        } else {
+          msg.innerHTML = '<div class="alert alert-error">Invalid credentials.</div>';
+        }
+      } catch (err) {
+        msg.innerHTML = '<div class="alert alert-error">Network error.</div>';
+      }
+    });
+  </script>
+</body>
+</html>

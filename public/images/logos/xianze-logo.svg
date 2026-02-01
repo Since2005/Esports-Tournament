@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <linearGradient id="xianzeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#00d9ff"/>
+      <stop offset="50%" style="stop-color:#b347ff"/>
+      <stop offset="100%" style="stop-color:#ff6b35"/>
+    </linearGradient>
+    <linearGradient id="xianzeGrad2" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#ff6b35"/>
+      <stop offset="50%" style="stop-color:#b347ff"/>
+      <stop offset="100%" style="stop-color:#00d9ff"/>
+    </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  
+  <!-- Outer ring -->
+  <circle cx="100" cy="100" r="90" fill="none" stroke="url(#xianzeGrad)" stroke-width="4" filter="url(#glow)"/>
+  <circle cx="100" cy="100" r="80" fill="none" stroke="url(#xianzeGrad2)" stroke-width="2" opacity="0.5"/>
+  
+  <!-- X symbol -->
+  <path d="M60 60 L140 140" stroke="url(#xianzeGrad)" stroke-width="12" stroke-linecap="round" filter="url(#glow)"/>
+  <path d="M140 60 L60 140" stroke="url(#xianzeGrad2)" stroke-width="12" stroke-linecap="round" filter="url(#glow)"/>
+  
+  <!-- Center glow -->
+  <circle cx="100" cy="100" r="25" fill="url(#xianzeGrad)" opacity="0.3" filter="url(#glow)"/>
+  <circle cx="100" cy="100" r="15" fill="#fff" opacity="0.8"/>
+  
+  <!-- Decorative dots -->
+  <circle cx="100" cy="25" r="4" fill="#00d9ff"/>
+  <circle cx="100" cy="175" r="4" fill="#ff6b35"/>
+  <circle cx="25" cy="100" r="4" fill="#b347ff"/>
+  <circle cx="175" cy="100" r="4" fill="#00d9ff"/>
+</svg>

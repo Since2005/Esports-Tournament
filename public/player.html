@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Player Dashboard | E-Sports Tournament</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/player.css">
+</head>
+<body>
+  <div class="page-header">
+    <span id="playerInfo"></span>
+    <div>
+      <a href="/">Home</a>
+      <span style="margin: 0 0.5rem;">|</span>
+      <a href="#" id="logout">Logout</a>
+    </div>
+  </div>
+  <div class="container">
+    <div id="loginCard" class="card player-login-card" style="max-width: 400px; margin: 2rem auto;">
+      <h2>Player Login</h2>
+      <div id="loginMsg"></div>
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="loginEmail">Email</label>
+          <input type="email" id="loginEmail" required placeholder="Registered email">
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Password (if you set one)</label>
+          <input type="password" id="loginPassword" placeholder="Optional">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Login</button>
+      </form>
+      <p style="margin-top: 1rem; font-size: 0.9rem;">
+        <a href="/forgot-password" style="color: var(--accent);">Forgot password?</a>
+      </p>
+      <p style="margin-top: 0.5rem; font-size: 0.9rem;">
+        <a href="/register" style="color: var(--accent);">Register</a> or <a href="/team-register" style="color: var(--accent);">Register team</a>
+      </p>
+    </div>
+
+    <div id="dashboard" style="display: none;" class="player-dashboard">
+      <div class="player-hero animate-in">
+        <div class="player-hero-img">
+          <img id="teamProfileImage" src="" alt="Team Logo" class="hero-visual" onerror="this.style.display='none'; var n=this.nextElementSibling; if(n) n.style.display='block';" style="display: none;">
+          <div class="hero-visual-fallback" id="teamProfileFallback" style="display: block;" aria-hidden="true"></div>
+        </div>
+        <div class="player-hero-text">
+          <h1>Your Arena</h1>
+          <p id="playerTeamName" class="team-display"></p>
+        </div>
+      </div>
+
+      <div class="my-team-section card animate-in" id="myTeamSection" style="animation-delay: 0.1s;">
+        <h2>My Team</h2>
+        <div class="team-name-display" id="teamNameDisplay"></div>
+        <table class="team-members-table">
+          <thead>
+            <tr><th>NAME</th><th>UID</th><th>ACTION</th></tr>
+          </thead>
+          <tbody id="teamMembersList"></tbody>
+        </table>
+        
+        <!-- Team Customization Section (Logo Only) -->
+        <div class="team-customization-section">
+          <h3>Choose Your Team Logo</h3>
+          <p style="color: var(--text-dim); font-size: 0.9rem; margin-bottom: 1rem;">Each logo is unique to one team. If a logo is taken, you can't select it.</p>
+          <div class="logo-options" id="logoOptions">
+            <!-- Logos will be populated dynamically -->
+          </div>
+          <div id="customizeMsg"></div>
+        </div>
+        
+        <!-- Add Member Section -->
+        <form id="addMemberForm" class="add-member-form">
+          <input type="text" id="newMemberName" placeholder="Member name" required>
+          <input type="text" id="newMemberUid" placeholder="Member UID" required>
+          <label class="captain-check"><input type="checkbox" id="newMemberCaptain"> Set as captain</label>
+          <button type="submit" class="btn btn-primary">Add member</button>
+        </form>
+        <div id="addMemberMsg"></div>
+      </div>
+
+      <div class="tabs">
+        <button type="button" class="tab-btn active" data-tab="scheduled">Scheduled</button>
+        <button type="button" class="tab-btn" data-tab="teams">Teams</button>
+        <button type="button" class="tab-btn" data-tab="rules">Rules</button>
+        <button type="button" class="tab-btn" data-tab="leaderboard">Leaderboard</button>
+      </div>
+
+      <div id="scheduled" class="tab-content active">
+        <h2 class="tab-title">My Matches</h2>
+        <div id="scheduleList" class="schedule-list"></div>
+      </div>
+
+      <div id="teams" class="tab-content">
+        <h2 class="tab-title">All Teams</h2>
+        <div id="allTeamsList" class="teams-grid"></div>
+      </div>
+
+      <div id="rules" class="tab-content">
+        <h2 class="tab-title">Tournament Rules</h2>
+        <ul class="rules-list">
+          <li><strong>Step 1 – Battle Royale:</strong> A Battle Royale match is conducted among <strong>12 teams</strong>.</li>
+          <li><strong>Step 2 – Shortlist:</strong> After the match, <strong>8 teams</strong> are shortlisted.</li>
+          <li><strong>Step 3 – Clash Squad:</strong> From the 8 teams, a <strong>Clash Squad</strong> match is conducted.</li>
+          <li><strong>Step 4 – Top 4:</strong> From the 8 teams, <strong>4 teams</strong> are shortlisted.</li>
+          <li><strong>Step 5 – Semi-final:</strong> From the 4 teams, <strong>2 teams</strong> advance.</li>
+          <li><strong>Step 6 – Final:</strong> From the 2 teams, <strong>1 winner</strong> is crowned.</li>
+        </ul>
+      </div>
+
+      <div id="leaderboard" class="tab-content">
+        <h2 class="tab-title">Leaderboard</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Rank</th><th>Team</th><th>Points</th><th>W</th><th>L</th><th>Status</th></tr>
+            </thead>
+            <tbody id="leaderboardBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const loginCard = document.getElementById('loginCard');
+    const dashboard = document.getElementById('dashboard');
+    const teamLogos = ['team1', 'team2', 'team3', 'team4', 'team5', 'team6', 'team7', 'team8', 'team9', 'team10', 'team11', 'team12'];
+    let currentTeamData = null;
+    let takenLogos = new Set();
+
+    function store() {
+      return localStorage;
+    }
+    function getPlayerId() { return store().getItem('playerId'); }
+    function getTeamId() { return store().getItem('teamId'); }
+    function setPlayerId(v) { store().setItem('playerId', v); }
+    function setPlayerEmail(v) { store().setItem('playerEmail', v); }
+    function setTeamId(v) { store().setItem('teamId', v); }
+    function clearSession() {
+      store().removeItem('playerId');
+      store().removeItem('playerEmail');
+      store().removeItem('teamId');
+    }
+
+    async function showDashboard() {
+      const pid = getPlayerId();
+      let tid = getTeamId();
+      if (pid && !tid) {
+        const team = await fetch('/api/team/by-player/' + pid).then(r => r.json());
+        if (team && team.id) {
+          setTeamId(team.id);
+          tid = team.id;
+        } else {
+          // Check if tournament is locked before redirecting to team-register
+          const status = await fetch('/api/tournament/status').then(r => r.json());
+          if (status.locked) {
+            // Show dashboard without team section when tournament is locked
+            loginCard.style.display = 'none';
+            dashboard.style.display = 'block';
+            document.getElementById('playerInfo').textContent = 'Logged in · No team registered';
+            document.getElementById('myTeamSection').innerHTML = '<div class="alert alert-ended">' +
+              '<h3>Tournament Registration Closed</h3>' +
+              '<p>The tournament has been locked by the admin.</p>' +
+              '<p>You cannot register a new team at this time.</p>' +
+              '<p>However, you can still view matches, teams, and the leaderboard.</p>' +
+              '</div>';
+            loadSchedule();
+            loadAllTeams();
+            loadLeaderboard();
+            return;
+          } else {
+            window.location.href = '/team-register';
+            return;
+          }
+        }
+      }
+      if (pid && tid) {
+        loginCard.style.display = 'none';
+        dashboard.style.display = 'block';
+        document.getElementById('playerInfo').textContent = 'Logged in · Team registered';
+        loadMyTeam();
+        loadSchedule();
+        loadAllTeams();
+        loadLeaderboard();
+      }
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+        if (btn.dataset.tab === 'teams') loadAllTeams();
+        if (btn.dataset.tab === 'scheduled') loadSchedule();
+      });
+    });
+
+    function isMatchLive(status) {
+      return status === 'live';
+    }
+
+    function getCountdown(scheduledAt) {
+      const now = new Date();
+      const matchTime = new Date(scheduledAt);
+      const diff = matchTime - now;
+      
+      if (diff <= 0) {
+        return null; // Match has started or passed
+      }
+      
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+      
+      if (days > 0) {
+        return `${days}d ${hours}h ${minutes}m`;
+      } else if (hours > 0) {
+        return `${hours}h ${minutes}m ${seconds}s`;
+      } else if (minutes > 0) {
+        return `${minutes}m ${seconds}s`;
+      } else {
+        return `${seconds}s`;
+      }
+    }
+
+    async function loadSchedule() {
+      const list = document.getElementById('scheduleList');
+      const tid = getTeamId();
+      if (!tid) {
+        list.innerHTML = '<p class="alert alert-info">Register a team to see your matches.</p>';
+        return;
+      }
+      const [matchesRes, teamsRes] = await Promise.all([
+        fetch('/api/matches/for-team/' + tid),
+        fetch('/api/teams')
+      ]);
+      const matches = await matchesRes.json();
+      const teams = await teamsRes.json();
+      const teamsMap = Object.fromEntries((teams || []).map(t => [t.id, t.teamName || t.id]));
+      if (!matches.length) {
+        list.innerHTML = '<p class="alert alert-info">No matches scheduled yet. Check back later.</p>';
+        return;
+      }
+      
+      // Determine refresh interval based on upcoming matches
+      const now = new Date();
+      const hasUpcomingMatch = matches.some(m => new Date(m.scheduledAt) > now);
+      const refreshInterval = hasUpcomingMatch ? 5000 : 30000; // Refresh every 5 seconds for upcoming matches, 30 seconds otherwise
+      setTimeout(loadSchedule, refreshInterval);
+      
+      list.innerHTML = matches.map(m => {
+        const live = isMatchLive(m.status);
+        const scheduledTime = new Date(m.scheduledAt);
+        const time = scheduledTime.toLocaleString();
+        const isAllTeams = m.team1Id === 'all-teams' || m.team2Id === 'all-teams';
+        const team1Name = teamsMap[m.team1Id] || m.team1Id || 'TBD';
+        const team2Name = teamsMap[m.team2Id] || m.team2Id || 'TBD';
+        // For all-teams matches, show special display
+        const teamsDisplay = isAllTeams ? 'All Teams (Battle Royale)' : `${m.team1Id === tid ? team1Name : team2Name} vs ${m.team1Id === tid ? team2Name : team1Name}`;
+        
+        // Calculate countdown
+        const countdown = getCountdown(m.scheduledAt);
+        const matchStarted = scheduledTime <= now;
+        
+        // Build participating teams list for Battle Royale
+        let participatingTeamsHtml = '';
+        if (isAllTeams) {
+          const allTeamNames = (teams || []).map(t => t.teamName || t.id).sort();
+          participatingTeamsHtml = `<div class="participating-teams" style="margin: 0.75rem 0; padding: 0.75rem; background: rgba(255,255,255,0.05); border-radius: 8px;">
+            <h4 style="margin: 0 0 0.5rem 0; font-size: 0.9rem; color: var(--accent);">Participating Teams (${allTeamNames.length})</h4>
+            <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+              ${allTeamNames.map(name => `<span style="background: rgba(100,200,255,0.15); padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.8rem;">${name}</span>`).join('')}
+            </div>
+          </div>`;
+        }
+
+        let roomHtml = '';
+        if (m.roomId && m.roomId.trim()) {
+          roomHtml = `<div class="room-details">
+            <h3>Match room details</h3>
+            ${participatingTeamsHtml}
+            <div class="row"><span class="label">Room ID</span><span class="value">${m.roomId.trim()}</span></div>
+            <div class="row"><span class="label">Room Pass</span><span class="value">${(m.roomPass || '').trim() || '—'}</span></div>
+            <div class="row"><span class="label">Wi-Fi Pass</span><span class="value">${(m.wifiPass || '').trim() || '—'}</span></div>
+          </div>`;
+        } else if (matchStarted) {
+          roomHtml = `<div class="room-details">
+            ${participatingTeamsHtml}
+            <p class="text-dim">Waiting for admin to add room details...</p>
+          </div>`;
+        } else {
+          roomHtml = `<div class="room-details hidden">
+            ${participatingTeamsHtml}
+            <p class="text-dim">Room details will appear when available.</p>
+          </div>`;
+        }
+        
+        // Countdown display
+        let countdownHtml = '';
+        if (countdown && !live) {
+          countdownHtml = `<div class="match-countdown">Starts in: ${countdown}</div>`;
+        } else if (matchStarted && !m.roomId) {
+          countdownHtml = `<div class="match-countdown" style="color: var(--warning);">Match in progress - waiting for room details...</div>`;
+        }
+        
+        let badgeText = 'Scheduled';
+        let badgeClass = 'badge-scheduled';
+        if (live) {
+          badgeText = 'LIVE';
+          badgeClass = 'badge-live';
+        } else if (m.status === 'started') {
+          badgeText = 'Match Started';
+          badgeClass = 'badge-live';
+        } else if (m.status === 'ended') {
+          badgeText = 'Match Ended';
+          badgeClass = 'badge-ended';
+        } else if (m.roomId && m.roomId.trim()) {
+          badgeText = 'Room Available';
+          badgeClass = 'badge-live';
+        } else if (matchStarted) {
+          badgeText = 'Started';
+          badgeClass = 'badge-ended';
+        }
+        const badge = `<span class="badge ${badgeClass}">${badgeText}</span>`;
+        return `<div class="match-card ${live ? 'live' : ''} animate-in">
+          <div class="round">${m.round || 'Match'} ${badge}${isAllTeams ? ' · <span style="color: var(--accent);">All Teams</span>' : ''}</div>
+          <div class="teams">${teamsDisplay}</div>
+          <div class="time">${time}</div>
+          ${countdownHtml}
+          ${roomHtml}
+        </div>`;
+      }).join('');
+    }
+
+    async function loadMyTeam() {
+      const pid = getPlayerId();
+      const tid = getTeamId();
+      if (!tid || !pid) return;
+      const team = await fetch('/api/team/by-player/' + pid).then(r => r.json());
+      if (!team) return;
+      
+      currentTeamData = team;
+      
+      document.getElementById('teamNameDisplay').textContent = team.teamName || 'My Team';
+      document.getElementById('playerTeamName').textContent = team.teamName || 'My Team';
+      const members = team.members || [{ name: team.captain || 'Captain', uid: team.captainUid || '', isCaptain: true }];
+      
+      // Update team logo
+      const logoImg = document.getElementById('teamProfileImage');
+      const logoFallback = document.getElementById('teamProfileFallback');
+      if (team.logo && team.logo.startsWith('team')) {
+        logoImg.src = '/images/logos/' + team.logo + '.svg';
+        logoImg.style.display = 'block';
+        logoFallback.style.display = 'none';
+      } else {
+        logoImg.style.display = 'none';
+        logoFallback.style.display = 'block';
+        // Set gradient based on team name hash
+        const hash = (team.teamName || '').split('').reduce((a, b) => {
+          a = ((a << 5) - a) + b.charCodeAt(0);
+          return a & a;
+        }, 0);
+        const hue = Math.abs(hash) % 360;
+        logoFallback.style.background = `linear-gradient(135deg, hsl(${hue}, 70%, 50%) 0%, hsl(${(hue + 60) % 360}, 70%, 50%) 100%)`;
+      }
+      
+      // Display members table with NAME, UID, and ACTION columns
+      const membersList = document.getElementById('teamMembersList');
+      membersList.innerHTML = members.map(m => {
+        const removeBtn = m.isCaptain 
+          ? '' 
+          : `<button type="button" class="btn-remove-member" data-member="${escapeHtml(m.name)}" title="Remove member">✕</button>`;
+        return `<tr>
+          <td>${escapeHtml(m.name)}${m.isCaptain ? ' <span class="captain-badge">C</span>' : ''}</td>
+          <td>${escapeHtml(m.uid || '—')}</td>
+          <td>${removeBtn}</td>
+        </tr>`;
+      }).join('');
+      
+      // Attach click handlers for remove buttons
+      membersList.querySelectorAll('.btn-remove-member').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const memberName = btn.dataset.member;
+          if (!confirm('Remove member "' + memberName + '" from the team?')) return;
+          
+          try {
+            const r = await fetch('/api/team/members?playerId=' + encodeURIComponent(pid) + '&teamId=' + encodeURIComponent(tid) + '&memberName=' + encodeURIComponent(memberName), {
+              method: 'DELETE'
+            });
+            const data = await r.json();
+            if (data.success) {
+              document.getElementById('addMemberMsg').innerHTML = '<div class="alert alert-success">Member removed successfully.</div>';
+              loadMyTeam();
+            } else {
+              document.getElementById('addMemberMsg').innerHTML = '<div class="alert alert-error">' + (data.message || 'Failed to remove member') + '</div>';
+            }
+          } catch (err) {
+            document.getElementById('addMemberMsg').innerHTML = '<div class="alert alert-error">Network error. Make sure the server is running.</div>';
+          }
+        });
+      });
+      
+      // Load all teams to get taken logos
+      const allTeams = await fetch('/api/teams').then(r => r.json());
+      takenLogos.clear();
+      allTeams.forEach(t => {
+        if (t.logo && t.id !== team.id) {
+          takenLogos.add(t.logo);
+        }
+      });
+      
+      // Populate logo options
+      const logoOptionsContainer = document.getElementById('logoOptions');
+      logoOptionsContainer.innerHTML = teamLogos.map(logo => {
+        const isTaken = takenLogos.has(logo);
+        const isSelected = team.logo === logo;
+        const takenByTeam = isTaken ? allTeams.find(t => t.logo === logo)?.teamName : '';
+        return `
+          <div class="logo-option ${isSelected ? 'selected' : ''} ${isTaken ? 'taken' : ''}" 
+               data-logo="${logo}" 
+               title="${isTaken ? 'Taken by ' + takenByTeam : 'Select this logo'}">
+            <img src="/images/logos/${logo}.svg" alt="${logo}">
+            ${isTaken ? '<span class="taken-badge">Taken</span>' : ''}
+          </div>
+        `;
+      }).join('');
+      
+      // Attach click handlers for logo selection
+      logoOptionsContainer.querySelectorAll('.logo-option:not(.taken)').forEach(opt => {
+        opt.addEventListener('click', async () => {
+          const logo = opt.dataset.logo;
+          if (takenLogos.has(logo)) {
+            document.getElementById('customizeMsg').innerHTML = '<div class="alert alert-error">This logo is taken by another team.</div>';
+            return;
+          }
+          
+          // Deselect all
+          logoOptionsContainer.querySelectorAll('.logo-option').forEach(o => o.classList.remove('selected'));
+          // Select clicked
+          opt.classList.add('selected');
+          
+          // Save the logo
+          try {
+            const r = await fetch('/api/team/logo', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ playerId: pid, teamId: tid, logo: logo })
+            });
+            const data = await r.json();
+            if (data.success) {
+              document.getElementById('customizeMsg').innerHTML = '<div class="alert alert-success">Logo saved!</div>';
+              loadMyTeam();
+              loadAllTeams();
+            } else {
+              document.getElementById('customizeMsg').innerHTML = '<div class="alert alert-error">' + (data.message || 'Failed') + '</div>';
+            }
+          } catch (err) {
+            document.getElementById('customizeMsg').innerHTML = '<div class="alert alert-error">Network error.</div>';
+          }
+        });
+      });
+      
+      // Show add form based on team size
+      const addForm = document.getElementById('addMemberForm');
+      if (members.length >= 4) {
+        addForm.style.display = 'none';
+        document.getElementById('addMemberMsg').innerHTML = '<div class="alert alert-info">Team is full (max 4 members).</div>';
+      } else {
+        addForm.style.display = 'block';
+        document.getElementById('addMemberMsg').innerHTML = '';
+      }
+    }
+
+    document.getElementById('addMemberForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById('addMemberMsg');
+      const pid = getPlayerId();
+      const tid = getTeamId();
+      const name = document.getElementById('newMemberName').value.trim();
+      const uid = document.getElementById('newMemberUid').value.trim();
+      const isCaptain = document.getElementById('newMemberCaptain').checked;
+      msg.innerHTML = '';
+      try {
+        const r = await fetch('/api/team/members', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ playerId: pid, teamId: tid, memberName: name, memberUid: uid, isCaptain })
+        });
+        const data = await r.json();
+        if (data.success) {
+          msg.innerHTML = '<div class="alert alert-success">Member added.</div>';
+          document.getElementById('newMemberName').value = '';
+          document.getElementById('newMemberUid').value = '';
+          document.getElementById('newMemberCaptain').checked = false;
+          loadMyTeam();
+        } else {
+          msg.innerHTML = '<div class="alert alert-error">' + (data.message || 'Failed') + '</div>';
+        }
+      } catch (err) {
+        msg.innerHTML = '<div class="alert alert-error">Network error. Make sure the server is running.</div>';
+      }
+    });
+
+    async function loadAllTeams() {
+      const teams = await fetch('/api/teams?t=' + Date.now()).then(r => r.json());
+      console.log('[DEBUG] Teams data with eliminated status:', teams.map(t => ({ name: t.teamName, eliminated: t.eliminated })));
+      const list = document.getElementById('allTeamsList');
+      if (!teams || !teams.length) {
+        list.innerHTML = '<p class="alert alert-info">No teams yet.</p>';
+        return;
+      }
+      console.log('[DEBUG] Loaded teams:', teams.length, 'teams');
+      
+      // Sort teams: active teams first, then eliminated teams
+      const sortedTeams = teams.sort((a, b) => {
+        const aEliminated = a.eliminated === true || a.eliminated === 'true' || a.eliminated === 1;
+        const bEliminated = b.eliminated === true || b.eliminated === 'true' || b.eliminated === 1;
+        if (aEliminated && !bEliminated) return 1;
+        if (!aEliminated && bEliminated) return -1;
+        return 0;
+      });
+      
+      list.innerHTML = sortedTeams.map(t => {
+        const members = t.members || [{ name: t.captain || 'Captain', uid: t.captainUid || '', isCaptain: true }];
+        
+        // Generate team logo element
+        let logoHtml = '';
+        if (t.logo && t.logo.startsWith('team')) {
+          logoHtml = `<div class="team-block-logo"><img src="/images/logos/${t.logo}.svg" alt="${escapeHtml(t.teamName)} logo"></div>`;
+        } else {
+          // Generate gradient based on team name
+          const hash = (t.teamName || '').split('').reduce((a, b) => {
+            a = ((a << 5) - a) + b.charCodeAt(0);
+            return a & a;
+          }, 0);
+          const hue = Math.abs(hash) % 360;
+          logoHtml = `<div class="team-block-logo-fallback" style="background: linear-gradient(135deg, hsl(${hue}, 70%, 50%) 0%, hsl(${(hue + 60) % 360}, 70%, 50%) 100%);"></div>`;
+        }
+        
+        // Generate members table with NAME and UID columns
+        const membersHtml = members.map(m =>
+          `<tr><td class="member-name-td">${escapeHtml(m.name)}${m.isCaptain ? ' <span class="captain-badge">C</span>' : ''}</td><td class="member-uid-td">${escapeHtml(m.uid || '')}</td></tr>`
+        ).join('');
+        console.log('[DEBUG] All Teams - Team:', t.teamName, 'Members:', JSON.stringify(members));
+        
+        // Add eliminated badge if team is eliminated
+        const isEliminated = t.eliminated === true || t.eliminated === 'true' || t.eliminated === 1;
+        const statusBadge = isEliminated ? '<span class="badge badge-ended" style="margin-left: 0.5rem;">Eliminated</span>' : '';
+        console.log('[DEBUG] Team:', t.teamName, 'eliminated:', t.eliminated, 'isEliminated:', isEliminated, 'badge:', statusBadge);
+        
+        return `<div class="team-block card animate-in">
+          ${logoHtml}
+          <div class="team-block-name">${escapeHtml(t.teamName || t.id)}${statusBadge}</div>
+          <table class="team-members-table team-members-table-small">
+            <thead><tr><th>NAME</th><th>UID</th></tr></thead>
+            <tbody>${membersHtml}</tbody>
+          </table>
+        </div>`;
+      }).join('');
+    }
+
+    function escapeHtml(s) {
+      const d = document.createElement('div');
+      d.textContent = s;
+      return d.innerHTML;
+    }
+
+    async function loadLeaderboard() {
+      const r = await fetch('/api/leaderboard');
+      const data = await r.json();
+      const tbody = document.getElementById('leaderboardBody');
+      const tid = getTeamId();
+      tbody.innerHTML = (data || []).map(e => {
+        const cls = e.rank === 1 ? 'rank-1' : e.rank === 2 ? 'rank-2' : e.rank === 3 ? 'rank-3' : '';
+        const highlight = e.teamId === tid ? ' style="background: rgba(0,217,255,0.1);"' : '';
+        const status = e.eliminated
+          ? '<span class="badge badge-ended">Eliminated</span>'
+          : '<span class="badge badge-live">Active</span>';
+        return `<tr${highlight}><td class="${cls}">#${e.rank}</td><td>${escapeHtml(e.teamName || e.teamId)}</td><td>${e.points ?? 0}</td><td>${e.wins ?? 0}</td><td>${e.losses ?? 0}</td><td>${status}</td></tr>`;
+      }).join('');
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById('loginMsg');
+      msg.innerHTML = '';
+      try {
+        const r = await fetch('/api/player/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: document.getElementById('loginEmail').value.trim(),
+            password: document.getElementById('loginPassword').value
+          })
+        });
+        const data = await r.json();
+        if (data.success) {
+          setPlayerId(data.playerId);
+          setPlayerEmail(data.email);
+          const tr = await fetch('/api/team/by-player/' + data.playerId).then(r => r.json());
+          if (tr && tr.id) setTeamId(tr.id);
+          await showDashboard();
+        } else {
+          msg.innerHTML = '<div class="alert alert-error">' + (data.message || 'Login failed') + '</div>';
+        }
+      } catch (err) {
+        msg.innerHTML = '<div class="alert alert-error">Network error. Make sure the server is running.</div>';
+      }
+    });
+
+    document.getElementById('logout').addEventListener('click', (e) => {
+      e.preventDefault();
+      clearSession();
+      window.location.reload();
+    });
+
+    (async function init() {
+      const pid = getPlayerId();
+      if (!pid) return;
+      const r = await fetch('/api/player/verify?playerId=' + encodeURIComponent(pid));
+      const data = await r.json();
+      if (!data.valid) {
+        clearSession();
+        return;
+      }
+      await showDashboard();
+    })();
+  </script>
+</body>
+</html>

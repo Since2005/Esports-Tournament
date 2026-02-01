@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <linearGradient id="ninja4" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#00b894"/>
+      <stop offset="100%" style="stop-color:#55efc4"/>
+    </linearGradient>
+  </defs>
+  <circle cx="50" cy="50" r="48" fill="url(#ninja4)"/>
+  <ellipse cx="50" cy="42" rx="28" ry="22" fill="#fff"/>
+  <rect x="22" y="38" width="56" height="8" rx="4" fill="#00b894"/>
+  <circle cx="35" cy="48" r="8" fill="#2d3436"/>
+  <circle cx="65" cy="48" r="8" fill="#2d3436"/>
+  <circle cx="35" cy="48" r="3" fill="#00b894"/>
+  <circle cx="65" cy="48" r="3" fill="#00b894"/>
+  <path d="M45 60 L50 55 L55 60" stroke="#2d3436" stroke-width="2" fill="none"/>
+</svg>

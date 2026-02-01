@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register | E-Sports Tournament</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="page-header">
+    <a href="/">← Back</a>
+  </div>
+  <div class="container">
+    <div class="card" style="max-width: 420px; margin: 2rem auto;">
+      <h2>Player Registration</h2>
+      <p style="color: var(--text-dim); margin-bottom: 1rem;">Register with your email. You’ll create your team next.</p>
+      <div id="msg"></div>
+      <form id="regForm">
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" required placeholder="you@example.com">
+        </div>
+        <div class="form-group">
+          <label for="name">Full Name</label>
+          <input type="text" id="name" name="name" placeholder="Your name">
+        </div>
+        <div class="form-group">
+          <label for="password">Password (optional, for login)</label>
+          <input type="password" id="password" name="password" placeholder="Leave blank to use email only">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Register</button>
+      </form>
+      <p style="margin-top: 1rem; font-size: 0.9rem; color: var(--text-dim);">
+        Already registered? <a href="/player" style="color: var(--accent);">Player Login</a>
+      </p>
+    </div>
+  </div>
+  <script>
+    const form = document.getElementById('regForm');
+    const msg = document.getElementById('msg');
+
+    // Check if tournament is locked
+    async function checkTournamentLock() {
+      const status = await fetch('/api/tournament/status').then(r => r.json());
+      if (status.locked) {
+        form.innerHTML = '<div class="alert alert-ended" style="text-align: center;">' +
+          '<h3>Tournament Registration Closed</h3>' +
+          '<p>The tournament has been locked by the admin.</p>' +
+          '<p>New player registration is not allowed at this time.</p>' +
+          '</div>' +
+          '<div style="margin-top: 2rem; padding-top: 2rem; border-top: 1px solid var(--border);">' +
+          '<h3 style="margin-bottom: 1rem;">Already Registered? Login Here</h3>' +
+          '<div id="loginMsg"></div>' +
+          '<form id="loginForm">' +
+          '<div class="form-group">' +
+          '<label for="loginEmail">Email</label>' +
+          '<input type="email" id="loginEmail" required placeholder="Registered email">' +
+          '</div>' +
+          '<div class="form-group">' +
+          '<label for="loginPassword">Password (if you set one)</label>' +
+          '<input type="password" id="loginPassword" placeholder="Optional">' +
+          '</div>' +
+          '<button type="submit" class="btn btn-primary" style="width: 100%;">Login</button>' +
+          '</form>' +
+          '<p style="margin-top: 1rem; font-size: 0.9rem;">' +
+          '<a href="/forgot-password" style="color: var(--accent);">Forgot password?</a>' +
+          '</p>' +
+          '</div>';
+        
+        // Add login form handler
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const loginMsg = document.getElementById('loginMsg');
+          loginMsg.innerHTML = '';
+          try {
+            const r = await fetch('/api/player/login', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                email: document.getElementById('loginEmail').value.trim(),
+                password: document.getElementById('loginPassword').value
+              })
+            });
+            const data = await r.json();
+            if (data.success) {
+              localStorage.setItem('playerId', data.playerId);
+              localStorage.setItem('playerEmail', data.email);
+              window.location.href = '/player';
+            } else {
+              loginMsg.innerHTML = '<div class="alert alert-error">' + (data.message || 'Login failed') + '</div>';
+            }
+          } catch (err) {
+            loginMsg.innerHTML = '<div class="alert alert-error">Network error. Try again.</div>';
+          }
+        });
+        
+        return true;
+      }
+      return false;
+    }
+
+    checkTournamentLock().then(locked => {
+      if (locked) return;
+      
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        msg.innerHTML = '';
+        const email = document.getElementById('email').value.trim();
+        const name = document.getElementById('name').value.trim();
+        const password = document.getElementById('password').value;
+        try {
+          const r = await fetch('/api/player/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, name, password })
+          });
+          const data = await r.json();
+          if (data.success) {
+            localStorage.setItem('playerId', data.playerId);
+            localStorage.setItem('playerEmail', data.email);
+            window.location.href = '/team-register';
+          } else {
+            msg.innerHTML = '<div class="alert alert-error">' + (data.message || 'Registration failed') + '</div>';
+          }
+        } catch (err) {
+          msg.innerHTML = '<div class="alert alert-error">Network error. Try again.</div>';
+        }
+      });
+    });
+  </script>
+</body>
+</html>

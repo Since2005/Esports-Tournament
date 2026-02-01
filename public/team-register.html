@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register Team | E-Sports Tournament</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="page-header">
+    <a href="/">← Home</a>
+  </div>
+  <div class="container">
+    <div class="card" style="max-width: 420px; margin: 2rem auto;">
+      <h2>Register Your Team</h2>
+      <p style="color: var(--text-dim); margin-bottom: 1rem;">Team name, captain name, and captain UID are required.</p>
+      <div id="msg"></div>
+      <form id="teamForm">
+        <div class="form-group">
+          <label for="teamName">Team Name</label>
+          <input type="text" id="teamName" name="teamName" required placeholder="e.g. Phoenix Squad">
+        </div>
+        <div class="form-group">
+          <label for="captain">Captain Name</label>
+          <input type="text" id="captain" name="captain" required placeholder="Captain's name">
+        </div>
+        <div class="form-group">
+          <label for="captainUid">Captain UID</label>
+          <input type="text" id="captainUid" name="captainUid" required placeholder="Captain's in-game UID">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Register Team</button>
+      </form>
+    </div>
+  </div>
+  <script>
+    const playerId = localStorage.getItem('playerId');
+    if (!playerId) {
+      window.location.href = '/register';
+      throw new Error('redirect');
+    }
+
+    const form = document.getElementById('teamForm');
+    const msg = document.getElementById('msg');
+
+    // Check if tournament is locked
+    async function checkTournamentLock() {
+      const status = await fetch('/api/tournament/status').then(r => r.json());
+      if (status.locked) {
+        form.innerHTML = '<div class="alert alert-ended" style="text-align: center;">' +
+          '<h3>Tournament Registration Closed</h3>' +
+          '<p>The tournament has been locked by the admin.</p>' +
+          '<p>No new teams can register at this time.</p>' +
+          '</div>';
+        return true;
+      }
+      return false;
+    }
+
+    checkTournamentLock().then(locked => {
+      if (locked) return;
+      
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        msg.innerHTML = '';
+        const teamName = document.getElementById('teamName').value.trim();
+        const captain = document.getElementById('captain').value.trim();
+        const captainUid = document.getElementById('captainUid').value.trim();
+        try {
+          const r = await fetch('/api/team/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ playerId, teamName, captain, captainUid })
+          });
+          const data = await r.json();
+          if (data.success) {
+            localStorage.setItem('teamId', data.teamId);
+            window.location.href = '/player';
+          } else {
+            msg.innerHTML = '<div class="alert alert-error">' + (data.message || 'Failed') + '</div>';
+          }
+        } catch (err) {
+          msg.innerHTML = '<div class="alert alert-error">Network error. Try again.</div>';
+        }
+      });
+    });
+  </script>
+</body>
+</html>

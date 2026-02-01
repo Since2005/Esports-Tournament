@@ -1,0 +1,5 @@
+<svg width="400" height="100" viewBox="0 0 400 100" xmlns="http://www.w3.org/2000/svg">
+  <rect width="400" height="100" fill="#4ECDC4"/>
+  <rect x="10" y="10" width="380" height="80" fill="#FF6B6B"/>
+  <text x="200" y="55" text-anchor="middle" fill="#4ECDC4" font-size="24" font-family="Arial">TEAM BANNER</text>
+</svg>

@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard | E-Sports Tournament</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="page-header">
+    <span>Admin Dashboard</span>
+    <a href="/">Site</a>
+    <span style="margin: 0 0.5rem;">|</span>
+    <a href="#" id="adminLogout">Logout</a>
+  </div>
+  <div class="container">
+    <div id="loginGate" class="card" style="max-width: 400px; margin: 2rem auto;">
+      <p>Redirecting...</p>
+    </div>
+    <div id="adminPanel" style="display: none;">
+      <h1 style="margin-bottom: 1.5rem;">Admin controls</h1>
+      
+      <div class="admin-panel-grid">
+        <!-- Left Column: Quick Actions & Status -->
+        <div class="admin-panel-left">
+          <section class="card">
+            <h2>Tournament Status</h2>
+            <div id="tournamentStatus" style="margin-bottom: 1rem;"></div>
+            <button type="button" id="lockTournamentBtn" class="btn btn-primary">Lock Tournament</button>
+            <button type="button" id="unlockTournamentBtn" class="btn btn-ghost" style="display: none;">Unlock Tournament</button>
+          </section>
+
+          <section class="card">
+            <h2>Analytics</h2>
+            <div class="admin-grid" id="analytics">
+              <div class="stat-card"><span class="num" id="statPlayers">0</span><div class="label">Players</div></div>
+              <div class="stat-card"><span class="num" id="statTeams">0</span><div class="label">Teams</div></div>
+              <div class="stat-card"><span class="num" id="statMatches">0</span><div class="label">Matches</div></div>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2>Schedule match</h2>
+            <div id="scheduleMsg"></div>
+            <form id="scheduleForm">
+              <div class="form-group">
+                <label>Match Type</label>
+                <select name="matchType" id="matchType">
+                  <option value="duo">Two Teams (Duo)</option>
+                  <option value="all-teams">All Teams (Battle Royale)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Round</label>
+                <select name="round">
+                  <option value="Battle Royale">Battle Royale</option>
+                  <option value="Clash Squad">Clash Squad</option>
+                  <option value="Semi-Final">Semi-Final</option>
+                  <option value="Final">Final</option>
+                </select>
+              </div>
+              <div id="teamSelection">
+                <div class="form-group">
+                  <label>Team 1</label>
+                  <select name="team1Id" id="sTeam1"></select>
+                </div>
+                <div class="form-group">
+                  <label>Team 2</label>
+                  <select name="team2Id" id="sTeam2"></select>
+                </div>
+              </div>
+              <div class="form-group" id="allTeamsNote" style="display: none; color: var(--accent);">
+                <p>ℹ️ This match will be visible to all registered teams.</p>
+              </div>
+              <div class="form-group">
+                <label>Scheduled date/time</label>
+                <input type="datetime-local" name="scheduledAt" required>
+              </div>
+              <button type="submit" class="btn btn-primary">Create match</button>
+            </form>
+          </section>
+        </div>
+
+        <!-- Right Column: Data Management -->
+        <div class="admin-panel-right">
+          <section class="card">
+            <h2>Matches – add room details & status</h2>
+            <div id="matchesMsg"></div>
+            <div id="matchesList"></div>
+          </section>
+
+          <section class="card">
+            <h2>Leaderboard – modify</h2>
+            <div id="lbMsg"></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Rank</th><th>Team</th><th>Points</th><th>W</th><th>L</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody id="lbBody"></tbody>
+              </table>
+            </div>
+            <form id="lbForm" style="margin-top: 1rem;">
+              <div class="form-group">
+                <label>Team</label>
+                <select name="teamId" id="lbTeam"></select>
+              </div>
+              <div class="form-group">
+                <label>Points</label>
+                <input type="number" name="points" min="0" placeholder="New points">
+              </div>
+              <div class="form-group">
+                <label>Wins (W)</label>
+                <input type="number" name="wins" min="0" placeholder="Wins">
+              </div>
+              <div class="form-group">
+                <label>Losses (L)</label>
+                <input type="number" name="losses" min="0" placeholder="Losses">
+              </div>
+              <button type="submit" class="btn btn-primary">Update</button>
+            </form>
+          </section>
+
+          <section class="card">
+            <h2>Players – manage registered players</h2>
+            <p style="color: var(--text-dim); margin-bottom: 1rem;">Delete a player and their associated team. This action cannot be undone.</p>
+            <div id="playersMsg"></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Email</th><th>Name</th><th>Player ID</th><th>Actions</th></tr></thead>
+                <tbody id="playersBody"></tbody>
+              </table>
+            </div>
+            <p id="playersEmpty" style="display:none; color: var(--text-dim); margin-top: 0.5rem;">No players registered.</p>
+          </section>
+
+          <section class="card">
+            <h2>Teams – manage team members & status</h2>
+            <p style="color: var(--text-dim); margin-bottom: 1rem;">Remove team members, delete entire teams, or mark teams as eliminated.</p>
+            <div id="teamsMsg"></div>
+            <div id="teamsList" class="table-wrap" style="max-height: 400px; overflow-y: auto;"></div>
+          </section>
+
+          <section class="card">
+            <h2>Password Reset Requests</h2>
+            <p style="color: var(--text-dim); margin-bottom: 1rem;">Approve or reject password reset requests from players.</p>
+            <div id="passwordRequestsMsg"></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Email</th><th>Requested At</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody id="passwordRequestsBody"></tbody>
+              </table>
+            </div>
+            <p id="passwordRequestsEmpty" style="display:none; color: var(--text-dim); margin-top: 0.5rem;">No password reset requests.</p>
+          </section>
+
+          <section class="card" style="border: 2px solid var(--error);">
+            <h2 style="color: var(--error);">⚠️ Kill Switch - Wipe All Data</h2>
+            <p style="color: var(--text-dim); margin-bottom: 1rem;">
+              <strong>WARNING:</strong> This will permanently delete ALL data including players, teams, matches, leaderboard, and room details. This action cannot be undone.
+            </p>
+            <div id="killSwitchMsg"></div>
+            <div id="killSwitchConfirm" style="display: none; margin-bottom: 1rem; padding: 1rem; background: rgba(255,0,0,0.1); border-radius: 8px;">
+              <p style="color: var(--error); margin-bottom: 0.5rem;">Type <strong>DELETE ALL DATA</strong> to confirm:</p>
+              <input type="text" id="killSwitchInput" placeholder="DELETE ALL DATA" style="width: 100%; margin-bottom: 0.5rem;">
+              <button type="button" id="confirmKillSwitchBtn" class="btn" style="background: var(--error); color: white; width: 100%;">I understand, delete everything</button>
+            </div>
+            <button type="button" id="killSwitchBtn" class="btn" style="background: var(--error); color: white;">Activate Kill Switch</button>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    if (!sessionStorage.getItem('adminToken')) {
+      window.location.href = '/admin';
+      throw new Error('redirect');
+    }
+    document.getElementById('adminLogout').addEventListener('click', (e) => {
+      e.preventDefault();
+      sessionStorage.removeItem('adminToken');
+      window.location.href = '/admin';
+    });
+
+    const adminPanel = document.getElementById('adminPanel');
+    const loginGate = document.getElementById('loginGate');
+    loginGate.style.display = 'none';
+    adminPanel.style.display = 'block';
+
+    async function loadAnalytics() {
+      const [p, t, m] = await Promise.all([
+        fetch('/api/admin/players', { headers: { 'Authorization': sessionStorage.getItem('adminToken') } }).then(r => r.json()),
+        fetch('/api/admin/teams', { headers: { 'Authorization': sessionStorage.getItem('adminToken') } }).then(r => r.json()),
+        fetch('/api/matches').then(r => r.json())
+      ]);
+      document.getElementById('statPlayers').textContent = p.length;
+      document.getElementById('statTeams').textContent = t.length;
+      document.getElementById('statMatches').textContent = m.length;
+    }
+
+    async function loadTournamentStatus() {
+      const status = await fetch('/api/tournament/status').then(r => r.json());
+      const statusDiv = document.getElementById('tournamentStatus');
+      const lockBtn = document.getElementById('lockTournamentBtn');
+      const unlockBtn = document.getElementById('unlockTournamentBtn');
+      
+      if (status.locked) {
+        statusDiv.innerHTML = '<span class="badge badge-ended" style="margin-right: 1rem;">TOURNAMENT LOCKED</span>' +
+          '<span style="color: var(--text-dim);">Registration is closed. No new teams can register.</span>';
+        lockBtn.style.display = 'none';
+        unlockBtn.style.display = 'inline-block';
+      } else {
+        statusDiv.innerHTML = '<span class="badge badge-live" style="margin-right: 1rem;">TOURNAMENT OPEN</span>' +
+          '<span style="color: var(--text-dim);">Teams can register for the tournament.</span>';
+        lockBtn.style.display = 'inline-block';
+        unlockBtn.style.display = 'none';
+      }
+    }
+
+    document.getElementById('lockTournamentBtn').addEventListener('click', async () => {
+      if (!confirm('Lock the tournament? No new teams will be able to register.')) return;
+      try {
+        await fetch('/api/admin/tournament/lock', {
+          method: 'POST',
+          headers: { 'Authorization': sessionStorage.getItem('adminToken') }
+        });
+        loadTournamentStatus();
+      } catch (err) {
+        alert('Failed to lock tournament');
+      }
+    });
+
+    document.getElementById('unlockTournamentBtn').addEventListener('click', async () => {
+      if (!confirm('Unlock the tournament? Teams will be able to register again.')) return;
+      try {
+        await fetch('/api/admin/tournament/unlock', {
+          method: 'POST',
+          headers: { 'Authorization': sessionStorage.getItem('adminToken') }
+        });
+        loadTournamentStatus();
+      } catch (err) {
+        alert('Failed to unlock tournament');
+      }
+    });
+
+    async function loadTeamOptions() {
+      const teams = await fetch('/api/admin/teams', { headers: { 'Authorization': sessionStorage.getItem('adminToken') } }).then(r => r.json());
+      const lb = await fetch('/api/leaderboard').then(r => r.json());
+      const options = teams.length ? teams.map(t => `<option value="${t.id}">${t.teamName}</option>`) : ['<option value="">No teams</option>'];
+      const lbOptions = lb.length ? lb.map(e => `<option value="${e.teamId}">${e.teamName || e.teamId}</option>`) : ['<option value="">No teams</option>'];
+      ['sTeam1', 'sTeam2'].forEach(id => {
+        const sel = document.getElementById(id);
+        sel.innerHTML = '<option value="">— Select —</option>' + options.join('');
+      });
+      document.getElementById('lbTeam').innerHTML = '<option value="">— Select —</option>' + lbOptions.join('');
+    }
+
+    // Handle match type toggle
+    document.getElementById('matchType').addEventListener('change', (e) => {
+      const isAllTeams = e.target.value === 'all-teams';
+      document.getElementById('teamSelection').style.display = isAllTeams ? 'none' : 'block';
+      document.getElementById('allTeamsNote').style.display = isAllTeams ? 'block' : 'none';
+    });
+
+    document.getElementById('scheduleForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById('scheduleMsg');
+      const form = e.target;
+      const fd = new FormData(form);
+      const scheduledAt = new Date(fd.get('scheduledAt')).toISOString();
+      const matchType = fd.get('matchType');
+      try {
+        const r = await fetch('/api/admin/matches', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': sessionStorage.getItem('adminToken') },
+          body: JSON.stringify({
+            team1Id: matchType === 'all-teams' ? 'all-teams' : (fd.get('team1Id') || ''),
+            team2Id: matchType === 'all-teams' ? 'all-teams' : (fd.get('team2Id') || ''),
+            round: fd.get('round'),
+            scheduledAt,
+            isAllTeams: matchType === 'all-teams'
+          })
+        });
+        const data = await r.json();
+        if (data.success) {
+          msg.innerHTML = '<div class="alert alert-success">Match created.</div>';
+          form.reset();
+          loadMatches();
+          loadAnalytics();
+        } else msg.innerHTML = '<div class="alert alert-error">Failed.</div>';
+      } catch (err) {
+        msg.innerHTML = '<div class="alert alert-error">Network error.</div>';
+      }
+    });
+
+    async function loadMatches() {
+      const matches = await fetch('/api/matches').then(r => r.json());
+      const teams = await fetch('/api/admin/teams').then(r => r.json());
+      const tMap = Object.fromEntries(teams.map(t => [t.id, t.teamName]));
+      const list = document.getElementById('matchesList');
+      if (!matches.length) {
+        list.innerHTML = '<p class="alert alert-info">No matches yet. Create one above.</p>';
+        return;
+      }
+      list.innerHTML = matches.map(m => {
+        const isAllTeams = m.team1Id === 'all-teams' || m.team2Id === 'all-teams';
+        const teamsDisplay = isAllTeams ? 'All Teams (Battle Royale)' : `${tMap[m.team1Id] || m.team1Id} vs ${tMap[m.team2Id] || m.team2Id}`;
+        return `
+        <div class="match-card" style="margin-bottom: 1rem;">
+          <div class="round">${m.round || 'Match'} · ${m.status === 'started' ? 'Match Started' : m.status === 'ended' ? 'Match Ended' : m.status || 'scheduled'}${isAllTeams ? ' · <span style="color: var(--accent);">All Teams</span>' : ''}</div>
+          <div class="teams">${teamsDisplay}</div>
+          <div class="time">${new Date(m.scheduledAt).toLocaleString()}</div>
+          <form class="match-edit-form" data-id="${m.id}" style="margin-top: 1rem; display: grid; gap: 0.5rem;">
+            <input type="text" name="roomId" placeholder="Room ID" value="${m.roomId || ''}">
+            <input type="text" name="roomPass" placeholder="Room Pass" value="${m.roomPass || ''}">
+            <input type="text" name="wifiPass" placeholder="Wi-Fi Pass" value="${m.wifiPass || ''}">
+            <select name="status">
+              <option value="scheduled" ${m.status==='scheduled'?'selected':''}>Scheduled</option>
+              <option value="started" ${m.status==='started'?'selected':''}>Match Started</option>
+              <option value="live" ${m.status==='live'?'selected':''}>Live</option>
+              <option value="ended" ${m.status==='ended'?'selected':''}>Match Ended</option>
+            </select>
+            <button type="submit" class="btn btn-primary">Save room & status</button>
+          </form>
+        </div>`;
+      }).join('');
+
+      list.querySelectorAll('.match-edit-form').forEach(f => {
+        f.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const target = e.target;
+          const id = target.dataset.id;
+          const fd = new FormData(target);
+          await fetch('/api/admin/matches', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': sessionStorage.getItem('adminToken') },
+            body: JSON.stringify({
+              id, status: fd.get('status'),
+              roomId: fd.get('roomId'), roomPass: fd.get('roomPass'), wifiPass: fd.get('wifiPass')
+            })
+          });
+          document.getElementById('matchesMsg').innerHTML = '<div class="alert alert-success">Updated.</div>';
+          loadMatches();
+        });
+      });
+    }
+
+    async function loadLeaderboard() {
+      const lb = await fetch('/api/leaderboard').then(r => r.json());
+      const tbody = document.getElementById('lbBody');
+      tbody.innerHTML = lb.map(e => {
+        const status = e.eliminated
+          ? '<span class="badge badge-ended">Eliminated</span>'
+          : '<span class="badge badge-live">Active</span>';
+        return `<tr><td>#${e.rank}</td><td>${e.teamName || e.teamId}</td><td>${e.points ?? 0}</td><td>${e.wins ?? 0}</td><td>${e.losses ?? 0}</td><td>${status}</td><td>—</td></tr>`;
+      }).join('');
+      loadTeamOptions();
+    }
+
+    document.getElementById('lbForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById('lbMsg');
+      const form = e.target;
+      const fd = new FormData(form);
+      const teamId = fd.get('teamId');
+      const points = fd.get('points');
+      const wins = fd.get('wins');
+      const losses = fd.get('losses');
+      if (!teamId) { msg.innerHTML = '<div class="alert alert-error">Select a team.</div>'; return; }
+      try {
+        await fetch('/api/admin/leaderboard', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': sessionStorage.getItem('adminToken') },
+          body: JSON.stringify({
+            teamId,
+            points: points === '' ? undefined : Number(points),
+            wins: wins === '' ? undefined : Number(wins),
+            losses: losses === '' ? undefined : Number(losses)
+          })
+        });
+        msg.innerHTML = '<div class="alert alert-success">Leaderboard updated.</div>';
+        loadLeaderboard();
+      } catch (err) {
+        msg.innerHTML = '<div class="alert alert-error">Failed.</div>';
+      }
+    });
+
+    async function loadPasswordRequests() {
+      const requests = await fetch('/api/admin/password-requests', { headers: { 'Authorization': sessionStorage.getItem('adminToken') } }).then(r => r.json());
+      const tbody = document.getElementById('passwordRequestsBody');
+      const emptyEl = document.getElementById('passwordRequestsEmpty');
+      const list = requests || [];
+      if (!list.length) {
+        tbody.innerHTML = '';
+        emptyEl.style.display = 'block';
+        return;
+      }
+      emptyEl.style.display = 'none';
+      tbody.innerHTML = list.map(r => {
+        const date = r.requestedAt ? new Date(r.requestedAt).toLocaleString() : '—';
+        const actions = r.status === 'pending'
+          ? `<button type="button" class="btn btn-primary btn-approve" data-id="${r.id}">Approve</button> <button type="button" class="btn btn-ghost btn-reject" data-id="${r.id}">Reject</button>`
+          : r.status === 'approved' ? '<span class="badge badge-live">Approved – user can reset</span>' : '<span class="badge badge-ended">' + r.status + '</span>';
+        return `<tr><td>${r.email || '—'}</td><td>${date}</td><td>${r.status || '—'}</td><td>${actions}</td></tr>`;
+      }).join('');
+      tbody.querySelectorAll('.btn-approve').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          await fetch('/api/admin/password-requests/' + btn.dataset.id + '/approve', { method: 'POST', headers: { 'Authorization': sessionStorage.getItem('adminToken') } });
+          document.getElementById('passwordRequestsMsg').innerHTML = '<div class="alert alert-success">Approved. User can now set a new password on Reset Password page.</div>';
+          loadPasswordRequests();
+        });
+      });
+      tbody.querySelectorAll('.btn-reject').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          if (!confirm('Reject this password reset request?')) return;
+          await fetch('/api/admin/password-requests/' + btn.dataset.id + '/reject', { 
+            method: 'POST', 
+            headers: { 'Authorization': sessionStorage.getItem('adminToken') } 
+          });
+          document.getElementById('passwordRequestsMsg').innerHTML = '<div class="alert alert-info">Rejected.</div>';
+          loadPasswordRequests();
+        });
+      });
+    }
+
+    async function loadPlayers() {
+      const players = await fetch('/api/admin/players', { headers: { 'Authorization': sessionStorage.getItem('adminToken') } }).then(r => r.json());
+      const tbody = document.getElementById('playersBody');
+      const emptyEl = document.getElementById('playersEmpty');
+      const list = players || [];
+      if (!list.length) {
+        tbody.innerHTML = '';
+        emptyEl.style.display = 'block';
+        return;
+      }
+      emptyEl.style.display = 'none';
+      tbody.innerHTML = list.map(p => {
+        return `<tr><td>${p.email || '—'}</td><td>${p.name || '—'}</td><td>${p.id}</td><td><button type="button" class="btn btn-ghost btn-delete-player" data-id="${p.id}" data-email="${p.email || ''}" style="color: var(--error);">Delete</button></td></tr>`;
+      }).join('');
+      tbody.querySelectorAll('.btn-delete-player').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          if (!confirm('Delete player "' + btn.dataset.email + '" and their team? This cannot be undone.')) return;
+          try {
+            const r = await fetch('/api/admin/players/' + btn.dataset.id, {
+              method: 'DELETE',
+              headers: { 'Authorization': sessionStorage.getItem('adminToken') }
+            });
+            const data = await r.json();
+            if (data.success) {
+              document.getElementById('playersMsg').innerHTML = '<div class="alert alert-success">Player deleted.</div>';
+              loadPlayers();
+              loadAnalytics();
+            } else {
+              document.getElementById('playersMsg').innerHTML = '<div class="alert alert-error">' + (data.message || 'Failed to delete') + '</div>';
+            }
+          } catch (err) {
+            document.getElementById('playersMsg').innerHTML = '<div class="alert alert-error">Network error.</div>';
+          }
+        });
+      });
+    }
+
+    async function loadTeams() {
+      const teams = await fetch('/api/admin/teams', { headers: { 'Authorization': sessionStorage.getItem('adminToken') } }).then(r => r.json());
+      const list = document.getElementById('teamsList');
+      if (!teams.length) {
+        list.innerHTML = '<p class="alert alert-info">No teams registered.</p>';
+        return;
+      }
+      list.innerHTML = teams.map(t => {
+        const membersList = (t.members || []).map(m => 
+          `<span style="display: inline-flex; align-items: center; gap: 0.5rem; margin: 0.25rem 0;">
+            ${m.name} (${m.uid || '—'}) ${m.isCaptain ? '👑' : ''}
+            ${!m.isCaptain ? `<button type="button" class="btn btn-ghost btn-remove-member" data-teamId="${t.id}" data-memberName="${m.name}" style="padding: 0.125rem 0.25rem; font-size: 0.75rem; color: var(--error);">✕</button>` : ''}
+           </span>`
+        ).join('<br>');
+        const status = t.eliminated 
+          ? '<span class="badge badge-ended">Eliminated</span>'
+          : '<span class="badge badge-live">Active</span>';
+        const eliminateBtn = t.eliminated 
+          ? `<button type="button" class="btn btn-primary btn-restore" data-teamId="${t.id}">Undo</button>`
+          : `<button type="button" class="btn btn-ghost btn-eliminate" data-teamId="${t.id}" style="color: var(--error);">Eliminate</button>`;
+        return `
+          <div class="team-card" style="border: 1px solid var(--border); border-radius: 0.5rem; padding: 1rem; margin-bottom: 1rem;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.5rem;">
+              <div>
+                <strong>${t.teamName || '—'}</strong>
+                <span style="margin-left: 0.5rem;">${status}</span>
+              </div>
+              <div style="display: flex; gap: 0.5rem;">
+                ${eliminateBtn}
+                <button type="button" class="btn btn-ghost btn-delete-team" data-teamId="${t.id}" data-teamName="${t.teamName || ''}" style="color: var(--error);">Delete Team</button>
+              </div>
+            </div>
+            <div style="font-size: 0.875rem; color: var(--text-dim);">
+              <div><strong>Captain:</strong> ${t.captain || '—'} (${t.captainUid || '—'})</div>
+              <div style="margin-top: 0.5rem;"><strong>Members:</strong></div>
+              <div style="margin-left: 1rem;">${membersList}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Add event listeners for remove member buttons
+      list.querySelectorAll('.btn-remove-member').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          if (!confirm('Remove member "' + btn.dataset.membername + '" from the team?')) return;
+          try {
+            const r = await fetch('/api/admin/teams/' + btn.dataset.teamid + '/members?memberName=' + encodeURIComponent(btn.dataset.membername), {
+              method: 'DELETE',
+              headers: { 'Authorization': sessionStorage.getItem('adminToken') }
+            });
+            const data = await r.json();
+            if (data.success) {
+              document.getElementById('teamsMsg').innerHTML = '<div class="alert alert-success">Member removed.</div>';
+              loadTeams();
+            } else {
+              document.getElementById('teamsMsg').innerHTML = '<div class="alert alert-error">' + (data.message || 'Failed to remove member') + '</div>';
+            }
+          } catch (err) {
+            document.getElementById('teamsMsg').innerHTML = '<div class="alert alert-error">Network error.</div>';
+          }
+        });
+      });
+
+      // Add event listeners for eliminate buttons
+      list.querySelectorAll('.btn-eliminate').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          if (!confirm('Mark this team as eliminated? They will show as "Eliminated" on the leaderboard.')) return;
+          try {
+            await fetch('/api/admin/teams/' + btn.dataset.teamid + '/eliminate', {
+              method: 'POST',
+              headers: { 'Authorization': sessionStorage.getItem('adminToken') }
+            });
+            document.getElementById('teamsMsg').innerHTML = '<div class="alert alert-success">Team marked as eliminated.</div>';
+            loadTeams();
+            loadLeaderboard();
+          } catch (err) {
+            document.getElementById('teamsMsg').innerHTML = '<div class="alert alert-error">Network error.</div>';
+          }
+        });
+      });
+
+      // Add event listeners for restore buttons
+      list.querySelectorAll('.btn-restore').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          if (!confirm('Undo elimination and restore this team? They will show as "Active" on the leaderboard.')) return;
+          try {
+            await fetch('/api/admin/teams/' + btn.dataset.teamid + '/restore', {
+              method: 'POST',
+              headers: { 'Authorization': sessionStorage.getItem('adminToken') }
+            });
+            document.getElementById('teamsMsg').innerHTML = '<div class="alert alert-success">Team restored.</div>';
+            loadTeams();
+            loadLeaderboard();
+          } catch (err) {
+            document.getElementById('teamsMsg').innerHTML = '<div class="alert alert-error">Network error.</div>';
+          }
+        });
+      });
+
+      // Add event listeners for delete team buttons
+      list.querySelectorAll('.btn-delete-team').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          if (!confirm('Delete entire team "' + btn.dataset.teamname + '"? This will remove the team from the leaderboard. This cannot be undone.')) return;
+          try {
+            const r = await fetch('/api/admin/teams/' + btn.dataset.teamid, {
+              method: 'DELETE',
+              headers: { 'Authorization': sessionStorage.getItem('adminToken') }
+            });
+            const data = await r.json();
+            if (data.success) {
+              document.getElementById('teamsMsg').innerHTML = '<div class="alert alert-success">Team deleted.</div>';
+              loadTeams();
+              loadAnalytics();
+              loadLeaderboard();
+            } else {
+              document.getElementById('teamsMsg').innerHTML = '<div class="alert alert-error">' + (data.message || 'Failed to delete team') + '</div>';
+            }
+          } catch (err) {
+            document.getElementById('teamsMsg').innerHTML = '<div class="alert alert-error">Network error.</div>';
+          }
+        });
+      });
+    }
+
+    // Kill Switch functionality
+    document.getElementById('killSwitchBtn').addEventListener('click', () => {
+      document.getElementById('killSwitchConfirm').style.display = 'block';
+      document.getElementById('killSwitchBtn').style.display = 'none';
+    });
+
+    document.getElementById('confirmKillSwitchBtn').addEventListener('click', async () => {
+      const input = document.getElementById('killSwitchInput').value;
+      const msg = document.getElementById('killSwitchMsg');
+      
+      if (input !== 'DELETE ALL DATA') {
+        msg.innerHTML = '<div class="alert alert-error">Confirmation phrase does not match.</div>';
+        return;
+      }
+      
+      if (!confirm('FINAL WARNING: This will permanently delete ALL players, teams, matches, leaderboard data, and room details. Are you absolutely sure?')) {
+        return;
+      }
+      
+      try {
+        const r = await fetch('/api/admin/kill-switch', {
+          method: 'POST',
+          headers: { 
+            'Content-Type': 'application/json', 
+            'Authorization': sessionStorage.getItem('adminToken') 
+          },
+          body: JSON.stringify({ confirm: 'DELETE ALL DATA' })
+        });
+        const data = await r.json();
+        if (data.success) {
+          msg.innerHTML = '<div class="alert alert-success">All data has been wiped successfully. The website is now in a clean state.</div>';
+          document.getElementById('killSwitchConfirm').style.display = 'none';
+          // Reload all data views
+          loadAnalytics();
+          loadTournamentStatus();
+          loadMatches();
+          loadLeaderboard();
+          loadPasswordRequests();
+          loadPlayers();
+          loadTeams();
+        } else {
+          msg.innerHTML = '<div class="alert alert-error">' + (data.message || 'Failed to wipe data') + '</div>';
+        }
+      } catch (err) {
+        msg.innerHTML = '<div class="alert alert-error">Network error. Please try again.</div>';
+      }
+    });
+
+    loadAnalytics();
+    loadTournamentStatus();
+    loadTeamOptions();
+    loadMatches();
+    loadLeaderboard();
+    loadPasswordRequests();
+    loadPlayers();
+    loadTeams();
+  </script>
+</body>
+</html>
