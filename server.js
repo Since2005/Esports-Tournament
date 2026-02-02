@@ -11,6 +11,9 @@ const PORT = process.env.PORT || 3000;
 // Enable CORS for all origins
 app.use(cors());
 
+// Serve static files from public directory
+app.use(express.static(path.join(__dirname, 'public')));
+
 // Admin credentials - stored server-side only, never exposed to client
 const ADMIN_USERNAME = 'admin';
 const ADMIN_PASSWORD_HASH = bcrypt.hashSync('admin@xianze', 10);
@@ -67,7 +70,6 @@ ensureDataDir();
 
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
-app.use(express.static(path.join(__dirname, 'public')));
 
 // ========== AUTH & PAGES ==========
 
