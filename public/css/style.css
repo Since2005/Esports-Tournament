@@ -81,7 +81,7 @@ body::before {
 }
 
 .hero h1 {
-  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  font-size: clamp(1.8rem, 8vw, 4.5rem);
   font-weight: 800;
   margin-bottom: 0.5rem;
   background: linear-gradient(135deg, #ffffff 0%, #00ffff 30%, #ff00ff 70%, #ffff00 100%);
@@ -95,7 +95,11 @@ body::before {
   letter-spacing: -0.02em;
   text-align: center;
   animation: textGlow 3s ease-in-out infinite alternate;
-  white-space: nowrap;
+  white-space: normal;
+  line-height: 1.1;
+  max-width: 100%;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
 }
 
 @keyframes textGlow {
@@ -116,11 +120,12 @@ body::before {
 .hero .tagline {
   color: var(--text-dim);
   margin-bottom: 2.5rem;
-  font-size: 1.1rem;
+  font-size: clamp(0.9rem, 3vw, 1.1rem);
   text-align: center;
   max-width: 600px;
   line-height: 1.6;
   font-weight: 400;
+  padding: 0 0.5rem;
 }
 
 .cta-grid {
@@ -129,6 +134,21 @@ body::before {
   flex-wrap: wrap;
   justify-content: center;
   margin-bottom: 3rem;
+  width: 100%;
+  max-width: 100%;
+}
+
+@media (max-width: 480px) {
+  .cta-grid {
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  
+  .cta-grid .btn {
+    width: 100%;
+    max-width: 280px;
+  }
 }
 
 .btn {
@@ -671,9 +691,12 @@ tr:hover {
 
 /* Responsive */
 @media (max-width: 600px) {
-  .hero { padding: 1.5rem; }
-  .cta-grid { flex-direction: column; }
-  .btn { width: 100%; }
+  .hero { 
+    padding: 1rem;
+    min-height: auto;
+    padding-top: 4rem;
+    padding-bottom: 3rem;
+  }
   .page-header { padding: 1rem; }
 }
 
@@ -765,12 +788,44 @@ tr:hover {
 
 @media (max-width: 480px) {
   .hero h1 {
-    font-size: 2rem;
+    font-size: clamp(1.5rem, 10vw, 2rem);
+    line-height: 1.15;
+  }
+  
+  .hero {
+    padding: 0.75rem;
+    padding-top: 3.5rem;
+    padding-bottom: 2.5rem;
   }
   
   .xianze-subtitle {
-    font-size: 0.9rem !important;
-    letter-spacing: 0.2em !important;
+    font-size: 0.85rem !important;
+    letter-spacing: 0.15em !important;
+  }
+  
+  .xianze-frame {
+    padding: 1.25rem 0.75rem !important;
+    border-radius: 16px !important;
+  }
+  
+  .xianze-title {
+    font-size: 1.5rem !important;
+  }
+  
+  .event-card {
+    padding: 1rem 0.75rem !important;
+  }
+  
+  .event-card-icon {
+    font-size: 1.75rem !important;
+  }
+  
+  .prize-highlight {
+    padding: 1.25rem 0.75rem !important;
+  }
+  
+  .prize-amount {
+    font-size: 1.5rem !important;
   }
   
   .admin-grid {
